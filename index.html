@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Shree Swami Samarth Chapati</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+font-family:Arial;
+margin:0;
+background:#f4f4f4;
+}
+
+/* Header */
+
+header{
+background:#fc8019;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+.logo{
+width:80px;
+display:block;
+margin:auto;
+margin-bottom:8px;
+}
+
+/* Menu */
+
+.menu{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+padding:10px;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+.card h3{
+margin:5px 0;
+font-size:16px;
+}
+
+.card p{
+font-weight:bold;
+color:#fc8019;
+}
+
+button{
+background:#fc8019;
+color:white;
+border:none;
+padding:10px;
+border-radius:6px;
+margin-top:6px;
+cursor:pointer;
+}
+
+.remove{
+background:red;
+}
+
+/* Cart */
+
+.cart{
+background:white;
+margin:10px;
+padding:15px;
+border-radius:10px;
+box-shadow:0 0 8px gray;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+/* Receipt */
+
+.receipt{
+background:white;
+margin:10px;
+padding:15px;
+border-radius:10px;
+box-shadow:0 0 8px gray;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<img src="logo.png" class="logo">
+
+<h2>Shree Swami Samarth Chapati</h2>
+
+<p>Fresh & Healthy Food 🙏</p>
+
+</header>
+
+
+<div class="menu">
+
+<div class="card">
+<h3>Nutritious Sprouts</h3>
+<p>₹20</p>
+<button onclick="addItem('Nutritious Sprouts',20)">Add</button>
+</div>
+
+<div class="card">
+<h3>Boiled Eggs (1pc)</h3>
+<p>₹10</p>
+<button onclick="addItem('Boiled Eggs',10)">Add</button>
+</div>
+
+<div class="card">
+<h3>Mixed Fruits</h3>
+<p>₹20</p>
+<button onclick="addItem('Mixed Fruits',20)">Add</button>
+</div>
+
+<div class="card">
+<h3>Dry Fruits Laddo (1pc)</h3>
+<p>₹15</p>
+<button onclick="addItem('Dry Fruits Laddo',15)">Add</button>
+</div>
+
+<div class="card">
+<h3>Chapati</h3>
+<p>₹7</p>
+<button onclick="addItem('Chapati',7)">Add</button>
+</div>
+
+</div>
+
+
+<div class="cart">
+
+<h3>Your Cart</h3>
+
+<ul id="cart"></ul>
+
+<h3>Total ₹<span id="total">0</span></h3>
+
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<input id="address" placeholder="Delivery Address">
+
+<button onclick="sendWhatsApp()">Place Order</button>
+
+<button onclick="payNow()">Pay by UPI</button>
+
+</div>
+
+
+<div id="receipt" class="receipt" style="display:none">
+
+<h3>🧾 Order Receipt</h3>
+
+<p id="rOrder"></p>
+<p id="rDate"></p>
+<p id="rName"></p>
+<p id="rPhone"></p>
+<p id="rAddress"></p>
+
+<h4>Items</h4>
+
+<ul id="rItems"></ul>
+
+<h3>Total ₹<span id="rTotal"></span></h3>
+
+<button onclick="printReceipt()">Print Bill</button>
+
+<button onclick="downloadPDF()">Download PDF Bill</button>
+
+</div>
+
+
+
+<script>
+
+let cart={};
+let orderNumber=100;
+
+/* Add item */
+
+function addItem(name,price){
+
+if(cart[name]){
+cart[name].qty++;
+}
+else{
+cart[name]={price:price,qty:1};
+}
+
+updateCart();
+
+}
+
+/* Increase quantity */
+
+function increaseItem(name){
+cart[name].qty++;
+updateCart();
+}
+
+/* Decrease quantity */
+
+function decreaseItem(name){
+
+cart[name].qty--;
+
+if(cart[name].qty<=0){
+delete cart[name];
+}
+
+updateCart();
+
+}
+
+/* Remove item */
+
+function removeItem(name){
+delete cart[name];
+updateCart();
+}
+
+/* Update cart */
+
+function updateCart(){
+
+let list=document.getElementById("cart");
+
+list.innerHTML="";
+
+let total=0;
+
+for(let item in cart){
+
+let price=cart[item].price;
+let qty=cart[item].qty;
+
+total+=price*qty;
+
+let li=document.createElement("li");
+
+li.innerHTML=`
+${item} ₹${price}
+
+<button onclick="decreaseItem('${item}')">-</button>
+
+${qty}
+
+<button onclick="increaseItem('${item}')">+</button>
+
+<button class="remove" onclick="removeItem('${item}')">Remove</button>
+`;
+
+list.appendChild(li);
+
+}
+
+document.getElementById("total").innerText=total;
+
+}
+
+/* Pay by UPI */
+
+function payNow(){
+
+let total=document.getElementById("total").innerText;
+
+let upi="upi://pay?pa=mhatremanju588@okaxis&pn=ShreeSwamiSamarthChapati&am="+total;
+
+window.location.href=upi;
+
+}
+
+/* Save order for admin */
+
+function saveOrder(order){
+
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+orders.push(order);
+
+localStorage.setItem("orders", JSON.stringify(orders));
+
+}
+
+/* Generate receipt */
+
+function generateReceipt(orderNumber,name,phone,address){
+
+let list=document.getElementById("rItems");
+
+list.innerHTML="";
+
+let total=0;
+
+for(let item in cart){
+
+let price=cart[item].price;
+let qty=cart[item].qty;
+
+let li=document.createElement("li");
+
+li.innerText=`${item} x${qty} = ₹${price*qty}`;
+
+list.appendChild(li);
+
+total+=price*qty;
+
+}
+
+let now=new Date();
+
+let dateTime=now.toLocaleString();
+
+document.getElementById("rOrder").innerText="Order #: "+orderNumber;
+
+document.getElementById("rDate").innerText="Date: "+dateTime;
+
+document.getElementById("rName").innerText="Name: "+name;
+
+document.getElementById("rPhone").innerText="Phone: "+phone;
+
+document.getElementById("rAddress").innerText="Address: "+address;
+
+document.getElementById("rTotal").innerText=total;
+
+document.getElementById("receipt").style.display="block";
+
+}
+
+/* Send WhatsApp */
+
+function sendWhatsApp(){
+
+let name=document.getElementById("name").value;
+let phone=document.getElementById("phone").value;
+let address=document.getElementById("address").value;
+
+orderNumber++;
+
+generateReceipt(orderNumber,name,phone,address);
+
+let items="";
+
+for(let item in cart){
+items+=`${item} x${cart[item].qty}\n`;
+}
+
+let total=document.getElementById("total").innerText;
+
+/* Save order */
+
+let orderData = {
+orderNumber: orderNumber,
+name: name,
+phone: phone,
+address: address,
+items: items,
+total: total,
+date: new Date().toLocaleString()
+};
+
+saveOrder(orderData);
+
+let message=`🧾 Order #${orderNumber}
+
+Date: ${new Date().toLocaleString()}
+
+Name: ${name}
+Phone: ${phone}
+Address: ${address}
+
+Items
+${items}
+
+Total ₹${total}`;
+
+let url="https://wa.me/919372498763?text="+encodeURIComponent(message);
+
+window.open(url);
+
+cart={};
+updateCart();
+
+}
+
+/* Print bill */
+
+function printReceipt(){
+window.print();
+}
+
+/* Download PDF */
+
+function downloadPDF(){
+
+const { jsPDF } = window.jspdf;
+
+let doc=new jsPDF();
+
+let y=20;
+
+doc.setFontSize(16);
+doc.text("Shree Swami Samarth Chapati",20,y);
+
+y+=10;
+
+doc.setFontSize(12);
+
+doc.text(document.getElementById("rOrder").innerText,20,y); y+=8;
+doc.text(document.getElementById("rDate").innerText,20,y); y+=8;
+doc.text(document.getElementById("rName").innerText,20,y); y+=8;
+doc.text(document.getElementById("rPhone").innerText,20,y); y+=8;
+doc.text(document.getElementById("rAddress").innerText,20,y);
+
+y+=10;
+
+doc.text("Items:",20,y); y+=8;
+
+let items=document.querySelectorAll("#rItems li");
+
+items.forEach(function(item){
+doc.text(item.innerText,20,y);
+y+=8;
+});
+
+y+=10;
+
+doc.text("Total ₹"+document.getElementById("rTotal").innerText,20,y);
+
+doc.save("chapati-order-bill.pdf");
+
+}
+
+</script>
+
+</body>
+
+</html>
+```
+
